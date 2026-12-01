@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Biblioteca Digital da Escola Raimundo Lustosa Nogueira">
+  <title>Biblioteca Digital | Escola Raimundo Lustosa Nogueira</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-icon">📚</span><span><b>Biblioteca Digital</b><small>Escola Raimundo Lustosa Nogueira</small></span></a>
+  <div class="top-actions"><span id="userLabel" class="user-label"></span><button id="logoutBtn" class="btn btn-light hidden">Sair</button></div>
+</header>
+<main>
+  <section id="loginView" class="auth-wrap">
+    <div class="welcome">
+      <div class="eyebrow">LEITURA • TECNOLOGIA • CONHECIMENTO</div>
+      <h1>Seu próximo livro está<br><em>aqui.</em></h1>
+      <p>Consulte o catálogo da biblioteca, descubra novas leituras e acompanhe suas solicitações de empréstimo.</p>
+      <div class="welcome-points"><span>✓ Catálogo online</span><span>✓ Solicitação de empréstimos</span><span>✓ Acesso pelo celular</span></div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs"><button class="auth-tab active" data-auth="login">Entrar</button><button class="auth-tab" data-auth="signup">Criar cadastro</button></div>
+      <form id="loginForm" class="auth-form">
+        <h2>Bem-vindo(a)!</h2><p class="muted">Entre com seu e-mail e senha.</p>
+        <label>E-mail<input id="loginEmail" type="email" required autocomplete="username" placeholder="seuemail@exemplo.com"></label>
+        <label>Senha<input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Sua senha"></label>
+        <button class="btn btn-primary full" type="submit">Entrar na biblioteca</button>
+      </form>
+      <form id="signupForm" class="auth-form hidden">
+        <h2>Crie seu acesso</h2><p class="muted">O cadastro cria uma conta de aluno. A equipe da biblioteca poderá orientar o acesso.</p>
+        <label>Nome completo<input id="signupName" required maxlength="100" autocomplete="name" placeholder="Seu nome"></label>
+        <label>E-mail<input id="signupEmail" type="email" required autocomplete="email" placeholder="seuemail@exemplo.com"></label>
+        <label>Senha<input id="signupPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Mínimo de 8 caracteres"></label>
+        <button class="btn btn-primary full" type="submit">Criar conta de aluno</button>
+        <small class="muted">Por segurança, novos cadastros não recebem privilégios administrativos.</small>
+      </form>
+      <div id="authMessage" class="message hidden" role="status"></div>
+    </div>
+  </section>
+
+  <section id="appView" class="app hidden">
+    <div class="hero">
+      <div><span class="eyebrow">BIBLIOTECA ESCOLAR ONLINE</span><h1>Conhecimento ao alcance de todos.</h1><p>Pesquise, descubra e solicite seus livros favoritos.</p></div>
+      <div class="hero-art" aria-hidden="true">📖</div>
+    </div>
+    <div class="stats">
+      <article class="stat"><span>Livros no catálogo</span><b id="statBooks">0</b></article>
+      <article class="stat"><span>Exemplares disponíveis</span><b id="statAvailable">0</b></article>
+      <article class="stat"><span>Minhas solicitações ativas</span><b id="statMine">0</b></article>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-view="catalogView">📚 Catálogo</button>
+      <button class="tab" data-view="myLoansView">📋 Meus empréstimos</button>
+      <button id="adminTab" class="tab hidden" data-view="adminView">⚙ Administração</button>
+    </nav>
+    <section id="catalogView" class="view panel">
+      <div class="section-head"><div><h2>Catálogo de livros</h2><p class="muted">Pesquise por título, autor ou categoria.</p></div><input id="searchInput" class="search" type="search" placeholder="🔎 Buscar no catálogo..."></div>
+      <div id="catalogGrid" class="book-grid"><div class="loading">Carregando catálogo...</div></div>
+    </section>
+    <section id="myLoansView" class="view panel hidden">
+      <div class="section-head"><div><h2>Meus empréstimos</h2><p class="muted">Acompanhe suas solicitações e devoluções.</p></div><button id="refreshMine" class="btn btn-outline">Atualizar</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Livro</th><th>Solicitação</th><th>Devolução prevista</th><th>Status</th></tr></thead><tbody id="myLoansRows"></tbody></table></div>
+    </section>
+    <section id="adminView" class="view panel hidden">
+      <div class="section-head"><div><h2>Painel administrativo</h2><p class="muted">Gerencie o acervo e as solicitações dos leitores.</p></div><button id="addBookBtn" class="btn btn-primary">+ Cadastrar livro</button></div>
+      <div class="admin-block"><h3>Solicitações e empréstimos</h3><div class="table-wrap"><table><thead><tr><th>Livro</th><th>Aluno</th><th>Data</th><th>Previsão</th><th>Status</th><th>Ações</th></tr></thead><tbody id="adminLoansRows"></tbody></table></div></div>
+      <div class="admin-block"><h3>Acervo cadastrado</h3><div class="table-wrap"><table><thead><tr><th>Título</th><th>Autor</th><th>Categoria</th><th>Exemplares</th><th>Ações</th></tr></thead><tbody id="adminBooksRows"></tbody></table></div></div>
+    </section>
+    <div id="appMessage" class="message hidden" role="status"></div>
+  </section>
+</main>
+<footer>Biblioteca Digital · Projeto do Curso de Desenvolvimento de Sistemas · Escola Raimundo Lustosa Nogueira</footer>
+
+<div id="bookDialog" class="dialog hidden" role="dialog" aria-modal="true" aria-labelledby="bookDialogTitle">
+ <div class="dialog-card"><div class="dialog-head"><h2 id="bookDialogTitle">Cadastrar livro</h2><button class="icon-btn" data-close="bookDialog" aria-label="Fechar">✕</button></div>
+ <form id="bookForm"><input id="bookId" type="hidden">
+  <label>Título *<input id="bookTitle" required maxlength="160"></label>
+  <div class="form-row"><label>Autor *<input id="bookAuthor" required maxlength="120"></label><label>Categoria *<input id="bookCategory" required maxlength="80"></label></div>
+  <div class="form-row"><label>Ano<input id="bookYear" type="number" min="0" max="2100"></label><label>Quantidade de exemplares *<input id="bookCopies" type="number" min="1" max="10000" value="1" required></label></div>
+  <label>Descrição<textarea id="bookDescription" rows="3" maxlength="500"></textarea></label>
+  <div class="dialog-actions"><button type="button" class="btn btn-outline" data-close="bookDialog">Cancelar</button><button class="btn btn-primary" type="submit">Salvar livro</button></div>
+ </form></div>
+</div>
+<script src="js/config.js"></script><script src="js/app.js"></script>
+</body></html>
